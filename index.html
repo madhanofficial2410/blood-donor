@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kindred — Modern Blood Donation &amp; Live Supply</title>
+  <meta name="description" content="Book a calm, 45-minute blood donation appointment, check real-time local blood supply levels, verify eligibility in 60 seconds, and find a center near you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,0..100,400..600;1,9..144,0..100,400..500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs" type="module"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23B81D33'/%3E%3Cpath d='M18 8c-4.4 5.9-7.5 9.9-7.5 13.7a7.5 7.5 0 0 0 15 0C25.5 17.9 22.4 13.9 18 8z' fill='%23fff'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Cinematic Website Entrance Curtain -->
+  <div class="intro-curtain" id="introCurtain" aria-hidden="true">
+    <div class="intro-ray" aria-hidden="true"></div>
+    <div class="intro-center">
+      <div class="intro-emblem">
+        <span class="intro-ring intro-ring-1"></span>
+        <span class="intro-ring intro-ring-2"></span>
+        <svg class="intro-drop" viewBox="0 0 64 64" width="68" height="68" fill="none">
+          <defs>
+            <linearGradient id="introDropGrad" x1="16" y1="6" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FB4E6E"/>
+              <stop offset="55%" stop-color="#E11D48"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6C20 22 12 31.5 12 41C12 52.05 20.95 60 32 60C43.05 60 52 52.05 52 41C52 31.5 44 22 32 6Z" fill="url(#introDropGrad)"/>
+          <path class="intro-ecg" d="M18 40H26L29.5 32L34 49L38 35L41 40H46" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="intro-wordmark">kindred</div>
+      <div class="intro-tagline">Every Drop Matters</div>
+      <div class="intro-progress"><span></span></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Live Animated Blood Cell & Heartbeat Canvas Background -->
+  <canvas id="live-bg" aria-hidden="true"></canvas>
+
+  <!-- Dismissible Urgent Need Announcement Bar -->
+  <div class="urgent-bar" id="urgentBar" role="region" aria-label="Urgent blood need alert">
+    <div class="urgent-bar-inner">
+      <span class="urgent-pill">Urgent Need</span>
+      <span>Regional hospitals have under <strong>2.1 days</strong> of <strong>O−</strong> and <strong>A−</strong> blood on hand.</span>
+      <button type="button" class="urgent-link" data-action="book" data-blood="O-">Book an O− slot</button>
+      <button type="button" class="urgent-close" id="closeUrgentBar" aria-label="Dismiss urgent notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Glassmorphic Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Kindred Blood home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#B81D33"/>
+          <path d="M18 7.5C13.6 13.4 10.5 17.3 10.5 21.3C10.5 25.44 13.86 28.8 18 28.8C22.14 28.8 25.5 25.44 25.5 21.3C25.5 17.3 22.4 13.4 18 7.5Z" fill="#FFFFFF"/>
+          <path d="M13.3 21.4H15.6L17 18.6L18.9 23.6L20.3 21.4H22.7" stroke="#B81D33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>kindred</span>
+        <span class="brand-sub">Blood Network</span>
+      </a>
+
+      <nav class="nav-links bubble-glow-bar morph-nav" id="primaryMorphNav" aria-label="Primary navigation">
+        <span class="bubble-glow-indicator" aria-hidden="true"></span>
+
+        <a href="#supply" class="morph-item active" data-nav-target="supply" aria-label="Live Supply">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            <path d="M8.5 14h2l1.2-2.6L13.1 16l1.1-2h1.3"/>
+          </svg>
+          <span class="morph-label">Live Supply</span>
+        </a>
+
+        <a href="#blood-facts" class="morph-item" data-nav-target="blood-facts" aria-label="Blood Facts">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span class="morph-label">Blood Facts</span>
+        </a>
+
+        <a href="#eligibility" class="morph-item" data-nav-target="eligibility" aria-label="Eligibility">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="morph-label">Eligibility</span>
+        </a>
+
+        <a href="#journey" class="morph-item" data-nav-target="journey" aria-label="How It Works">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span class="morph-label">How It Works</span>
+        </a>
+
+        <a href="#centers" class="morph-item" data-nav-target="centers" aria-label="Centers">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span class="morph-label">Centers</span>
+        </a>
+
+        <a href="#stories" class="morph-item" data-nav-target="stories" aria-label="Stories">
+          <svg class="morph-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span class="morph-label">Stories</span>
+        </a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm portal-trigger" id="openPortalBtn" aria-label="Open Donor Portal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M5 20a7 7 0 0 1 14 0"/>
+          </svg>
+          <span class="portal-desktop-label">Donor Portal</span>
+          <span class="portal-count hidden" id="portalCount">0</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" data-action="book">
+          Book Now
+        </button>
+
+        <button type="button" class="btn-icon mobile-menu-btn" id="openMobileMenu" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <div class="mobile-nav-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="brand">kindred</span>
+        <button type="button" class="btn-icon" id="closeMobileMenu" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mobile-nav-links">
+        <a href="#supply">Live Blood Supply</a>
+        <a href="#eligibility">Eligibility Check</a>
+        <a href="#journey">How Donation Works</a>
+        <a href="#centers">Find a Center</a>
+        <a href="#stories">Impact Stories</a>
+        <a href="#faq">Common Questions</a>
+      </div>
+      <div style="margin-top:auto;display:grid;gap:10px;">
+        <button type="button" class="btn btn-primary" data-action="book">Schedule a Donation</button>
+        <button type="button" class="btn btn-secondary" id="mobilePortalBtn">Open Donor Portal</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section — Centered Cinematic Editorial Introduction -->
+    <section class="hero hero-editorial" id="top">
+      <div class="hero-light-ray" aria-hidden="true"></div>
+      <div class="hero-light-ray hero-light-ray-soft" aria-hidden="true"></div>
+
+      <div class="container hero-centered">
+        <p class="hero-kicker">LIVE BLOOD NETWORK &nbsp;·&nbsp; 14 CLINICS OPEN</p>
+
+        <h1 class="hero-title-stacked">
+          <span class="hero-title-sans">Give 45 minutes.</span>
+          <em class="hero-title-serif">save three lives.</em>
+        </h1>
+
+        <p class="hero-subtitle-centered">
+          One calm, comfortable visit helps patients through surgeries,<br class="hide-sm" />
+          trauma care, and cancer treatment across our community.
+        </p>
+
+        <div class="hero-actions-centered">
+          <button type="button" class="btn btn-primary btn-lg" data-action="book">
+            Schedule Donation
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <a href="#supply" class="btn btn-hero-outline btn-lg">
+            Check Blood Needs
+          </a>
+        </div>
+
+        <div class="hero-divider" aria-hidden="true"></div>
+
+        <div class="hero-stats-centered" aria-label="Community impact statistics">
+          <div class="hero-stat-col">
+            <strong class="tabular">3 lives</strong>
+            <span>helped per donation</span>
+          </div>
+          <div class="hero-stat-col">
+            <strong class="tabular">10 min</strong>
+            <span>actual draw time</span>
+          </div>
+          <div class="hero-stat-col">
+            <strong class="tabular">4.9 / 5</strong>
+            <span>first-timer comfort</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Blood Supply & Compatibility Explorer -->
+    <section class="section section-subtle" id="supply">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <div class="eyebrow"><span class="eyebrow-dot pulse"></span>Real-Time Regional Inventory</div>
+            <h2 class="section-title">Live blood supply &amp; <em>compatibility</em></h2>
+            <p class="section-lead">
+              Select any blood type below to inspect current hospital reserves and instantly see who you can help.
+            </p>
+          </div>
+          <span class="badge badge-neutral tabular" id="supplyUpdatedLabel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Synced just now
+          </span>
+        </div>
+
+        <div class="supply-controls reveal">
+          <div class="segmented bubble-glow-bar" id="supplyComponentTabs" role="tablist" aria-label="Blood component type">
+            <span class="bubble-glow-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" class="bubble-tab active" data-component="whole">Whole Blood</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-component="platelets">Platelets</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-component="plasma">Plasma</button>
+          </div>
+
+          <div class="bubble-glow-bar bubble-glow-sm" id="supplyFilterTabs" role="tablist" aria-label="Filter inventory by status">
+            <span class="bubble-glow-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" class="bubble-tab active" data-filter="all">All 8 Types</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-filter="critical">Critical Need</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-filter="low">Low Stock</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-filter="optimal">Healthy</button>
+          </div>
+        </div>
+
+        <div class="blood-grid reveal" id="bloodGrid" aria-live="polite"></div>
+
+        <!-- Interactive Compatibility Panel -->
+        <div class="compat-panel reveal" id="compatPanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Rich Blood Facts & Components (Transparent Glass Band) -->
+    <section class="section" id="blood-facts">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Inside Every Pint</div>
+          <h2 class="section-title">What your blood <em>actually</em> does</h2>
+          <p class="section-lead">
+            Every whole-blood donation is carefully separated into three lifesaving components—each with its own shelf life, role, and patient need.
+          </p>
+        </div>
+
+        <div class="science-grid reveal">
+          <article class="science-card">
+            <div class="science-card-top">
+              <div class="science-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <span class="badge badge-critical tabular">42-day shelf life</span>
+            </div>
+            <h3>Red Blood Cells</h3>
+            <p>Carry oxygen from lungs to every organ. Essential during major surgeries, trauma care, childbirth, and severe anemia.</p>
+            <div class="science-meta tabular">
+              <span><strong>~45%</strong> of whole blood</span>
+              <span>Stored at 1–6 °C</span>
+            </div>
+          </article>
+
+          <article class="science-card">
+            <div class="science-card-top">
+              <div class="science-icon icon-amber" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+              </div>
+              <span class="badge badge-low tabular">5-day shelf life</span>
+            </div>
+            <h3>Platelets</h3>
+            <p>Tiny clotting fragments that stop dangerous bleeding. Crucial for cancer chemotherapy patients, bone marrow transplants, and ICU care.</p>
+            <div class="science-meta tabular">
+              <span><strong>~1%</strong> of whole blood</span>
+              <span>Constant gentle motion</span>
+            </div>
+          </article>
+
+          <article class="science-card">
+            <div class="science-card-top">
+              <div class="science-icon icon-emerald" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5C8 8 5.5 11.4 5.5 15a6.5 6.5 0 0 0 13 0c0-3.6-2.5-7-6.5-12.5z"/></svg>
+              </div>
+              <span class="badge badge-optimal tabular">1-year frozen</span>
+            </div>
+            <h3>Plasma</h3>
+            <p>Golden protein-rich fluid maintaining blood pressure and immunity. Supports burn survivors, liver disease, and clotting disorders.</p>
+            <div class="science-meta tabular">
+              <span><strong>~55%</strong> of whole blood</span>
+              <span>Stored at −18 °C</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="facts-strip reveal" aria-label="Key blood donation facts">
+          <div class="fact-tile">
+            <strong class="tabular">4.5–5.5 L</strong>
+            <span>total blood in an average adult body</span>
+          </div>
+          <div class="fact-tile">
+            <strong class="tabular">470 mL</strong>
+            <span>collected per visit — roughly 10% of volume</span>
+          </div>
+          <div class="fact-tile">
+            <strong class="tabular">24–48 hrs</strong>
+            <span>for plasma fluid volume to replenish</span>
+          </div>
+          <div class="fact-tile">
+            <strong class="tabular">1 in 7</strong>
+            <span>people entering a hospital need blood</span>
+          </div>
+        </div>
+
+        <div class="rarity-panel reveal">
+          <div class="rarity-head">
+            <div>
+              <h3>How rare is each blood type?</h3>
+              <p>Population share across typical regional demographics — rare negatives tighten fastest.</p>
+            </div>
+            <span class="badge badge-critical">O− &amp; AB− Rarest</span>
+          </div>
+          <div class="rarity-bars">
+            <div class="rarity-row"><span class="r-type">O+</span><div class="r-track"><span style="width:100%"></span></div><span class="r-pct tabular">37%</span></div>
+            <div class="rarity-row"><span class="r-type">A+</span><div class="r-track"><span style="width:92%"></span></div><span class="r-pct tabular">34%</span></div>
+            <div class="rarity-row"><span class="r-type">B+</span><div class="r-track"><span style="width:24%"></span></div><span class="r-pct tabular">9%</span></div>
+            <div class="rarity-row"><span class="r-type">O−</span><div class="r-track"><span style="width:19%"></span></div><span class="r-pct tabular">7%</span></div>
+            <div class="rarity-row"><span class="r-type">A−</span><div class="r-track"><span style="width:16%"></span></div><span class="r-pct tabular">6%</span></div>
+            <div class="rarity-row"><span class="r-type">AB+</span><div class="r-track"><span style="width:8%"></span></div><span class="r-pct tabular">3%</span></div>
+            <div class="rarity-row"><span class="r-type">B−</span><div class="r-track"><span style="width:5.5%"></span></div><span class="r-pct tabular">2%</span></div>
+            <div class="rarity-row"><span class="r-type">AB−</span><div class="r-track"><span style="width:3%"></span></div><span class="r-pct tabular">1%</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 60-Second Eligibility Check + Pre-Donation Checklist -->
+    <section class="section" id="eligibility">
+      <div class="container eligibility-layout">
+        <div class="reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Quick Self-Check</div>
+          <h2 class="section-title">Can I donate <em>today?</em></h2>
+          <p class="section-lead">
+            Most healthy adults qualify in minutes. Answer four quick questions for an instant answer—no account required.
+          </p>
+
+          <!-- Interactive Pre-Donation Checklist -->
+          <div class="checklist-card" aria-label="Pre-donation preparation checklist">
+            <div class="checklist-head">
+              <h3>Before-you-go checklist</h3>
+              <span class="badge badge-neutral tabular" id="checklistStatus">0 / 5 ready</span>
+            </div>
+            <div class="checklist-items" id="checklistItems"></div>
+          </div>
+        </div>
+
+        <div class="eligibility-card reveal" id="eligibilityCard" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Extra Feature 1: Donor Toolkit (Next Eligible Calculator + Hydration & Iron Guide) -->
+    <section class="section" id="toolkit">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Donor Toolkit</div>
+          <h2 class="section-title">Plan smarter &amp; <em>recover faster</em></h2>
+          <p class="section-lead">
+            Track when you can donate again, monitor your daily hydration goal, and discover the best iron-rich foods before and after your visit.
+          </p>
+        </div>
+
+        <div class="toolkit-grid reveal">
+          <!-- Next Eligible Date Calculator -->
+          <div class="glass-panel">
+            <div class="panel-head-row">
+              <div>
+                <h3>Next Eligible Date Calculator</h3>
+                <p>Based on standard whole-blood, platelet, plasma, and double-red recovery intervals.</p>
+              </div>
+              <span class="badge badge-neutral">Live</span>
+            </div>
+
+            <div class="field-group" style="margin-top:18px;">
+              <label class="field-label" for="lastDonationDate">Last donation date</label>
+              <input type="date" id="lastDonationDate" class="text-input tabular" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Donation type</span>
+              <div class="bubble-glow-bar bubble-glow-sm toolkit-type-bar" id="calcTypeTabs" role="tablist" aria-label="Calculator donation type">
+                <button type="button" role="tab" aria-selected="true" class="bubble-tab active" data-calc-type="whole">Whole · 56d</button>
+                <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-calc-type="double">Double · 112d</button>
+                <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-calc-type="platelets">Platelets · 7d</button>
+                <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-calc-type="plasma">Plasma · 28d</button>
+              </div>
+            </div>
+
+            <div class="calc-result-box" id="calcResultBox" aria-live="polite"></div>
+          </div>
+
+          <!-- Hydration Tracker & Iron Nutrition Guide -->
+          <div class="glass-panel">
+            <div class="panel-head-row">
+              <div>
+                <h3>Hydration &amp; Nutrition Guide</h3>
+                <p>Aim for 8 glasses of water today and pair iron-rich foods with vitamin C.</p>
+              </div>
+              <span class="badge badge-optimal tabular" id="hydrationBadge">0 / 8</span>
+            </div>
+
+            <div class="hydration-tracker" aria-label="Daily water intake tracker">
+              <div class="hydration-bar-track">
+                <div class="hydration-bar-fill" id="hydrationFill" style="width:0%"></div>
+              </div>
+              <div class="hydration-glasses" id="hydrationGlasses"></div>
+              <div class="hydration-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="hydrationMinusBtn" aria-label="Remove one glass">− 1 Glass</button>
+                <button type="button" class="btn btn-primary btn-sm" id="hydrationPlusBtn" aria-label="Add one glass">+ 1 Glass</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="hydrationResetBtn">Reset</button>
+              </div>
+            </div>
+
+            <div class="bubble-glow-bar bubble-glow-sm" id="nutritionTabs" role="tablist" aria-label="Nutrition timing" style="margin-top:20px;">
+              <button type="button" role="tab" aria-selected="true" class="bubble-tab active" data-nutri="before">Before Donating</button>
+              <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-nutri="after">After Donating</button>
+              <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-nutri="avoid">Skip These</button>
+            </div>
+
+            <ul class="nutrition-list" id="nutritionList" aria-live="polite"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How Donation Works (45-Minute Walkthrough) -->
+    <section class="section section-subtle" id="journey">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>First-Timer Friendly</div>
+          <h2 class="section-title">A calm, guided <em>45-minute</em> visit</h2>
+          <p class="section-lead">
+            Knowing what happens at every step removes the guesswork. Most donors tell us the hardest part was walking through the door.
+          </p>
+        </div>
+
+        <div class="journey-bar bubble-glow-bar bubble-glow-wide reveal" role="tablist" aria-label="Donation process steps" id="journeyTabs"></div>
+
+        <div class="journey-panel reveal" id="journeyPanel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Find a Nearby Donation Center & Interactive Map -->
+    <section class="section" id="centers">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>14 Locations &amp; Mobile Drives</div>
+          <h2 class="section-title">Find a center <em>near you</em></h2>
+          <p class="section-lead">
+            Choose a lounge close to home or work. Live wait times and urgent blood requests update throughout the day.
+          </p>
+        </div>
+
+        <div class="centers-search-row reveal">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="centerSearch" placeholder="Search by neighborhood, city, or ZIP (e.g., Midtown, Oakridge, 94107)" aria-label="Search donation centers" />
+          </div>
+
+          <div class="bubble-glow-bar bubble-glow-sm" id="centerFilterTabs" role="tablist" aria-label="Center amenities filter">
+            <span class="bubble-glow-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" class="bubble-tab active" data-center-filter="all">All</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-center-filter="walkin">Walk-ins</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-center-filter="platelets">Platelets</button>
+            <button type="button" role="tab" aria-selected="false" class="bubble-tab" data-center-filter="mobile">Mobile Drives</button>
+          </div>
+        </div>
+
+        <div class="centers-split reveal">
+          <div class="centers-list" id="centersList" aria-label="Matching donation centers"></div>
+
+          <div class="map-shell" aria-label="Interactive neighborhood map of donation centers">
+            <div class="map-legend">
+              <span><i class="legend-dot" style="background:#E11D48"></i>Urgent Need</span>
+              <span><i class="legend-dot" style="background:#F8FAFC"></i>Lounge</span>
+              <span><i class="legend-dot" style="background:#FBBF24"></i>Mobile Drive</span>
+            </div>
+
+            <svg class="map-svg" id="centerMapSvg" viewBox="0 0 640 500" role="img" aria-label="Illustrated map showing Kindred blood donation centers">
+              <!-- Deep Ruby Glass Base Land -->
+              <rect width="640" height="500" fill="#23070E"/>
+              <!-- Soft Muted Parks -->
+              <path d="M40 40 Q130 20 190 85 Q210 140 135 165 Q60 155 40 95 Z" fill="#1E2D24" fill-opacity="0.72"/>
+              <path d="M455 290 Q540 270 595 335 Q610 420 515 445 Q430 410 455 290 Z" fill="#1E2D24" fill-opacity="0.72"/>
+              <ellipse cx="320" cy="80" rx="58" ry="34" fill="#1E2D24" fill-opacity="0.72"/>
+              <!-- Subtle River -->
+              <path d="M-20 340 C120 310 190 420 330 375 C460 330 530 230 670 210" stroke="#2B1B28" stroke-width="34" fill="none" stroke-linecap="round"/>
+              <path d="M-20 340 C120 310 190 420 330 375 C460 330 530 230 670 210" stroke="#3D2638" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <!-- Architectural Street Grid -->
+              <g stroke="#FFFFFF" stroke-width="5" fill="none" opacity="0.12">
+                <path d="M0 135 L640 115"/>
+                <path d="M0 245 L640 265"/>
+                <path d="M0 405 L640 425"/>
+                <path d="M150 0 L130 500"/>
+                <path d="M295 0 L315 500"/>
+                <path d="M460 0 L440 500"/>
+              </g>
+              <g stroke="#FDA4AF" stroke-width="1.2" fill="none" opacity="0.12">
+                <path d="M0 72 L640 62"/>
+                <path d="M0 190 L640 195"/>
+                <path d="M0 315 L640 330"/>
+                <path d="M72 0 L68 500"/>
+                <path d="M225 0 L225 500"/>
+                <path d="M380 0 L380 500"/>
+                <path d="M555 0 L545 500"/>
+              </g>
+              <!-- Neighborhood Labels -->
+              <g fill="#E5BDC5" opacity="0.58" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">
+                <text x="72" y="96">NORTH PARK</text>
+                <text x="275" y="176">MIDTOWN</text>
+                <text x="485" y="145">HARBORVIEW</text>
+                <text x="86" y="458">WESTSIDE</text>
+                <text x="478" y="388">OAKRIDGE</text>
+              </g>
+              <!-- Pins rendered dynamically -->
+              <g id="mapPinsLayer"></g>
+            </svg>
+
+            <div class="map-overlay-card" id="mapOverlayCard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extra Feature 2: Emergency Blood Request & Live Appeals Board -->
+    <section class="section section-subtle" id="appeals">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <div class="eyebrow"><span class="eyebrow-dot pulse"></span>Emergency Coordination</div>
+            <h2 class="section-title">Active urgent <em>appeals</em></h2>
+            <p class="section-lead">
+              Respond directly to verified hospital needs or post a blood request for a family member or ward. Appeals save locally in this demo.
+            </p>
+          </div>
+          <span class="badge badge-critical tabular" id="appealsCountBadge">3 active appeals</span>
+        </div>
+
+        <div class="appeals-grid reveal">
+          <div class="glass-panel">
+            <h3 style="font-family:var(--font-display);font-size:1.45rem;font-weight:500;margin-bottom:4px;">Request Blood Urgently</h3>
+            <p style="font-size:0.9rem;color:var(--ink-secondary);margin-bottom:18px;">Post a request to alert matching donors in the live feed below.</p>
+
+            <form id="appealForm" novalidate>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="appealHospital">Hospital / Ward name</label>
+                  <input type="text" id="appealHospital" class="text-input" placeholder="e.g., Harborview ICU Bed 4" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="appealPhone">Contact phone</label>
+                  <input type="tel" id="appealPhone" class="text-input" placeholder="(555) 412-9080" required />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="appealBlood">Blood type needed</label>
+                  <select id="appealBlood" class="select-input">
+                    <option value="O-">O− (Universal Red Cell)</option>
+                    <option value="O+">O+</option>
+                    <option value="A-">A−</option>
+                    <option value="A+">A+</option>
+                    <option value="B-">B−</option>
+                    <option value="B+">B+</option>
+                    <option value="AB-">AB−</option>
+                    <option value="AB+">AB+</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="appealUnits">Units needed</label>
+                  <select id="appealUnits" class="select-input">
+                    <option value="1">1 unit</option>
+                    <option value="2" selected>2 units</option>
+                    <option value="3">3 units</option>
+                    <option value="4">4+ units</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="appealComponent">Component</label>
+                  <select id="appealComponent" class="select-input">
+                    <option value="Whole Blood">Whole Blood</option>
+                    <option value="Platelets">Platelets</option>
+                    <option value="Plasma">Plasma</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="appealUrgency">Urgency level</label>
+                  <select id="appealUrgency" class="select-input">
+                    <option value="critical">Critical (Within 6 hrs)</option>
+                    <option value="urgent">Urgent (Within 24 hrs)</option>
+                    <option value="scheduled">Scheduled Surgery</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:4px;">
+                Publish Blood Request
+              </button>
+            </form>
+          </div>
+
+          <div class="appeals-feed" id="appealsFeed" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Human Impact Stories -->
+    <section class="section section-subtle" id="stories">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Stories from Our Community</div>
+            <h2 class="section-title">Every pint carries a <em>name</em></h2>
+          </div>
+          <button type="button" class="btn btn-secondary" data-action="book">Start Your Story</button>
+        </div>
+
+        <div class="stories-grid reveal">
+          <article class="story-card">
+            <div class="story-media">
+              <img src="assets/story-donor.jpg" alt="Portrait of Priya Nair, a regular whole blood and platelet donor" loading="lazy" />
+              <span class="story-badge-float">14× Donor · O−</span>
+            </div>
+            <div class="story-body">
+              <blockquote class="story-quote">
+                “I used to put it off because needles made me nervous. My nurse talked me through every second—now it’s my favorite quiet hour of the season.”
+              </blockquote>
+              <div class="story-author">
+                <div>
+                  <strong>Priya Nair</strong>
+                  <span>Architect · Midtown Lounge</span>
+                </div>
+                <span class="badge badge-critical">42 lives reached</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="story-card">
+            <div class="story-media">
+              <img src="assets/story-recipient.jpg" alt="Father smiling while holding his young daughter outdoors in warm sunlight" loading="lazy" />
+              <span class="story-badge-float">Recipient Family</span>
+            </div>
+            <div class="story-body">
+              <blockquote class="story-quote">
+                “After emergency surgery, my daughter needed four transfusions in one night. Four strangers who took 45 minutes out of their week gave us our whole future.”
+              </blockquote>
+              <div class="story-author">
+                <div>
+                  <strong>David &amp; Maya Alvarez</strong>
+                  <span>Grateful family · Oakridge</span>
+                </div>
+                <span class="badge badge-optimal">Healthy &amp; thriving</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="story-card story-card-accent">
+            <div>
+              <div class="eyebrow" style="color:#FFB4BE;"><span class="eyebrow-dot" style="background:#FF8A99;"></span>The Quiet Math</div>
+              <div class="story-stat tabular">3.4M</div>
+              <h3>Donors keep regional ERs ready every year—yet only 3% of eligible adults give.</h3>
+              <p>
+                Blood cannot be manufactured, and red cells last just 42 days. A steady rhythm of everyday donors is the only safety net hospitals have.
+              </p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-white" data-action="book" style="width:100%;">
+                Claim Your 45 Minutes
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Extra Feature 3: Personalized Donor Pledge Card Generator -->
+        <div class="pledge-banner reveal" id="pledge">
+          <div class="pledge-controls">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Share Your Commitment</div>
+            <h3>Create your digital Donor Pledge Card</h3>
+            <p>Inspire friends and family to join you—generate a glowing card you can download as a PNG or copy to share.</p>
+
+            <div class="form-grid" style="margin-top:18px;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="pledgeName">Your display name</label>
+                <input type="text" id="pledgeName" class="text-input" placeholder="e.g., Priya Nair" maxlength="32" value="Alex Rivera" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="pledgeBlood">Blood type</label>
+                <select id="pledgeBlood" class="select-input">
+                  <option value="O−">O− · Universal Donor</option>
+                  <option value="O+" selected>O+</option>
+                  <option value="A−">A−</option>
+                  <option value="A+">A+</option>
+                  <option value="B−">B−</option>
+                  <option value="B+">B+</option>
+                  <option value="AB−">AB−</option>
+                  <option value="AB+">AB+</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pledge-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="downloadPledgeBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Card (PNG)
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyPledgeBtn">Copy Share Text</button>
+            </div>
+          </div>
+
+          <div class="pledge-card-preview" id="pledgeCardPreview" aria-label="Live donor pledge card preview">
+            <div class="pc-top">
+              <span class="pc-brand">kindred · blood pledge</span>
+              <span class="pc-type tabular" id="pcType">O+</span>
+            </div>
+            <div class="pc-mid">
+              <div class="pc-quote">“I pledge to give 45 minutes to help save three lives.”</div>
+              <div class="pc-name" id="pcName">Alex Rivera</div>
+            </div>
+            <div class="pc-foot tabular">
+              <span id="pcMemberId">MEMBER #KND-2026</span>
+              <span>KINDRED BLOOD NETWORK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section" id="faq">
+      <div class="container faq-grid">
+        <div class="reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Clear Answers</div>
+          <h2 class="section-title">Questions before you <em>book?</em></h2>
+          <p class="section-lead">
+            Honest, jargon-free answers to what first-time donors ask most often. Still unsure? Our nurses are happy to call you back.
+          </p>
+          <div style="margin-top:24px;">
+            <a href="tel:+18005550194" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.2a2 2 0 0 1 2.11-.45c.85.3 1.73.51 2.63.63A2 2 0 0 1 22 16.92z"/></svg>
+              Nurse Line: (800) 555-0194
+            </a>
+          </div>
+
+          <div class="lottie-stage" id="lottieStage" aria-label="Animated blood donor pulse illustration">
+            <dotlottie-player
+              id="bloodDonorLottie"
+              src="blood-donor.json"
+              background="transparent"
+              speed="1"
+              style="width: 300px; height: 300px; background: transparent;"
+              loop
+              autoplay>
+            </dotlottie-player>
+            <!-- Seamless offline / file:// fallback hidden automatically once dotlottie-player loads -->
+            <svg class="lottie-fallback" viewBox="0 0 300 300" width="300" height="300" fill="none" aria-hidden="true">
+              <circle class="lf-ring lf-ring-1" cx="150" cy="158" r="88" stroke="#B81D33" stroke-width="2.5"/>
+              <circle class="lf-ring lf-ring-2" cx="150" cy="158" r="88" stroke="#E8405A" stroke-width="2"/>
+              <circle class="lf-halo" cx="150" cy="158" r="86" fill="#E8405A"/>
+              <g class="lf-drop">
+                <path d="M150 76C116 118 90 144 90 170C90 203.14 116.86 226 150 226C183.14 226 210 203.14 210 170C210 144 184 118 150 76Z" fill="#B81D33"/>
+                <path d="M128 130C118 142 114 152 114 164" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="8" stroke-linecap="round"/>
+                <path class="lf-ecg" d="M104 166H130L140 144L152 194L164 152L172 166H196" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <circle class="lf-dot lf-dot-l" cx="76" cy="118" r="5" fill="#E8405A"/>
+              <circle class="lf-dot lf-dot-r" cx="228" cy="128" r="4" fill="#B81D33"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="faq-list reveal" id="faqList"></div>
+      </div>
+    </section>
+
+    <!-- Final CTA Band -->
+    <section class="container reveal">
+      <div class="cta-band">
+        <div class="cta-band-content">
+          <h2>Ready to turn one spare hour into three second chances?</h2>
+          <p>Booking takes under 90 seconds. You’ll receive a digital check-in pass and optional SMS reminder.</p>
+        </div>
+        <div class="cta-band-actions">
+          <button type="button" class="btn btn-white btn-lg" data-action="book">Book Appointment</button>
+          <a href="#centers" class="btn btn-outline-white btn-lg">Browse Centers</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand footer-brand">
+            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#B81D33"/>
+              <path d="M18 7.5C13.6 13.4 10.5 17.3 10.5 21.3C10.5 25.44 13.86 28.8 18 28.8C22.14 28.8 25.5 25.44 25.5 21.3C25.5 17.3 22.4 13.4 18 7.5Z" fill="#FFFFFF"/>
+              <path d="M13.3 21.4H15.6L17 18.6L18.9 23.6L20.3 21.4H22.7" stroke="#B81D33" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>kindred</span>
+          </div>
+          <p class="footer-desc">
+            A non-profit regional blood network designing calm, transparent, community-first donation experiences for every hospital we serve.
+          </p>
+          <div class="footer-hotline tabular">
+            <span class="eyebrow-dot pulse" aria-hidden="true"></span>
+            24/7 Hospital Line: (800) 555-0194
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Donate</h4>
+          <ul>
+            <li><a href="#supply">Live Blood Supply</a></li>
+            <li><a href="#eligibility">Eligibility Check</a></li>
+            <li><a href="#journey">First-Time Guide</a></li>
+            <li><a href="#centers">Find a Center</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="#stories">Donor Stories</a></li>
+            <li><a href="#faq">Common Questions</a></li>
+            <li><a href="#centers">Host a Mobile Drive</a></li>
+            <li><a href="#top">Clinical Standards</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Low-supply alerts</h4>
+          <p style="font-size:0.9rem;color:var(--ink-inverse-muted);line-height:1.55;">
+            Get one calm note only when your blood type drops below a 3-day hospital reserve.
+          </p>
+          <form class="newsletter-form" id="newsletterForm" novalidate>
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="you@example.com" required />
+            <button type="submit" class="btn btn-primary btn-sm">Notify Me</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Kindred Blood Network. Prototype UI/UX demonstration—sample inventory &amp; scheduling data.</span>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="footerCanvasToggle">Pause Live Background</button>
+          <a href="#appeals" style="color:#FDA4AF;font-weight:600;">Request Blood</a>
+          <a href="#toolkit" style="color:var(--ink-inverse-muted);">Donor Toolkit</a>
+          <span>Privacy First</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Multi-Step Donation Booking Modal -->
+  <div class="backdrop" id="bookingBackdrop" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" aria-hidden="true">
+    <div class="modal" id="bookingModal">
+      <div class="modal-header">
+        <div>
+          <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ruby);" id="bookingStepLabel">Step 1 of 3</span>
+          <h2 id="bookingModalTitle">Schedule your donation</h2>
+        </div>
+        <button type="button" class="btn-icon" id="closeBookingBtn" aria-label="Close booking modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="bookingModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Donor Portal Slide-over Drawer -->
+  <div class="drawer-backdrop" id="portalBackdrop" role="dialog" aria-modal="true" aria-labelledby="portalTitle" aria-hidden="true">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div>
+          <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ruby);">Personal Account</span>
+          <h2 id="portalTitle" style="font-family:var(--font-display);font-size:1.5rem;font-weight:500;">Donor Portal</h2>
+        </div>
+        <button type="button" class="btn-icon" id="closePortalBtn" aria-label="Close Donor Portal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="portalBody"></div>
+    </aside>
+  </div>
+
+  <!-- Live Toast Notification Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="backend.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
